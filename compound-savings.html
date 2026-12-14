@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UtilityLab — Compound Savings & Goal Calculator</title>
+  <style>
+    :root {
+      --bg-main: #0b0f19;
+      --bg-card: #111827;
+      --bg-input: #1f2937;
+      --border: #283548;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent: #3b82f6;
+      --success: #10b981;
+      --info: #60a5fa;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 52px;
+      font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+      background: radial-gradient(circle at top, #172033 0%, var(--bg-main) 65%);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .nav-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .nav-link {
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .card {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #60a5fa;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--success);
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    h1 {
+      margin: 0 0 8px 0;
+      font-size: 24px;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0 0 22px 0;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text-muted);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .field {
+      margin-bottom: 4px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #e5e7eb;
+      margin-bottom: 7px;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      background: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input[type="number"]:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: 8px;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), #1d4ed8);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .result-box {
+      margin-top: 24px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-num {
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .stat-num.interest { color: var(--success); }
+    .stat-num.final { color: var(--info); }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-input);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th:first-child, td:first-child {
+      text-align: left;
+    }
+
+    th {
+      background: #141c2c;
+      color: var(--text-muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .disclaimer {
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    @media (max-width: 580px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav class="nav-bar">
+      <a href="index.html" class="nav-link">← UtilityLab Hub</a>
+      <a href="image-compressor.html" class="nav-link">1A: Compressor</a>
+      <a href="metadata-remover.html" class="nav-link">1B: EXIF Remover</a>
+      <a href="qr-text-counter.html" class="nav-link">2A: QR &amp; Text</a>
+      <a href="password-generator.html" class="nav-link">2B: Passwords</a>
+      <a href="compound-savings.html" class="nav-link active">3A: Savings</a>
+    </nav>
+
+    <main class="card">
+      <div class="top-bar">
+        <span class="brand">UtilityLab • Tool 3A</span>
+        <span class="badge">100% Local • Instant Math</span>
+      </div>
+
+      <h1>Compound Savings &amp; Goal Calculator</h1>
+      <p class="subtitle">
+        See how an initial deposit plus monthly contributions can grow over time with compound interest.
+      </p>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="initialAmount">Initial deposit</label>
+          <input type="number" id="initialAmount" min="0" step="100" value="1000">
+        </div>
+
+        <div class="field">
+          <label for="monthlyContribution">Monthly contribution</label>
+          <input type="number" id="monthlyContribution" min="0" step="50" value="200">
+        </div>
+
+        <div class="field">
+          <label for="annualRate">Estimated annual return (%)</label>
+          <input type="number" id="annualRate" min="0" max="100" step="0.1" value="8">
+        </div>
+
+        <div class="field">
+          <label for="yearsInput">Time horizon (years)</label>
+          <input type="number" id="yearsInput" min="1" max="60" step="1" value="10">
+        </div>
+      </div>
+
+      <button type="button" id="calcBtn" class="btn-primary">Calculate Growth</button>
+
+      <div id="resultArea" class="result-box"></div>
+    </main>
+  </div>
+
+  <script>
+    const initialAmountEl = document.getElementById("initialAmount");
+    const monthlyContributionEl = document.getElementById("monthlyContribution");
+    const annualRateEl = document.getElementById("annualRate");
+    const yearsInputEl = document.getElementById("yearsInput");
+    const calcBtn = document.getElementById("calcBtn");
+    const resultArea = document.getElementById("resultArea");
+
+    function fmtMoney(num) {
+      return Number(num).toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function calculateCompound() {
+      const initial = Math.max(0, Number(initialAmountEl.value) || 0);
+      const monthly = Math.max(0, Number(monthlyContributionEl.value) || 0);
+      const annualRate = Math.max(0, Number(annualRateEl.value) || 0);
+      const years = Math.min(60, Math.max(1, Math.floor(Number(yearsInputEl.value) || 1)));
+
+      const monthlyRate = (annualRate / 100) / 12;
+      let balance = initial;
+      let totalContributed = initial;
+      let rowsHtml = "";
+
+      for (let yr = 1; yr <= years; yr++) {
+        for (let m = 1; m <= 12; m++) {
+          balance = balance * (1 + monthlyRate) + monthly;
+          totalContributed += monthly;
+        }
+        const interestEarned = balance - totalContributed;
+        rowsHtml += `
+          <tr>
+            <td>Year ${yr}</td>
+            <td>${fmtMoney(totalContributed)}</td>
+            <td>${fmtMoney(interestEarned)}</td>
+            <td>${fmtMoney(balance)}</td>
+          </tr>
+        `;
+      }
+
+      const totalInterest = balance - totalContributed;
+
+      resultArea.innerHTML = `
+        <div class="stats">
+          <div class="stat-card">
+            <div class="stat-label">Total Contributed</div>
+            <div class="stat-num">${fmtMoney(totalContributed)}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Interest Earned</div>
+            <div class="stat-num interest">+${fmtMoney(totalInterest)}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Projected Balance</div>
+            <div class="stat-num final">${fmtMoney(balance)}</div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Period</th>
+                <th>Contributed</th>
+                <th>Interest</th>
+                <th>Balance</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+            </tbody>
+          </table>
+        </div>
+
+        <p class="disclaimer">
+          Simulation assumes monthly compounding and steady contributions. Actual returns vary and do not constitute financial advice.
+        </p>
+      `;
+    }
+
+    calcBtn.addEventListener("click", calculateCompound);
+    initialAmountEl.addEventListener("input", calculateCompound);
+    monthlyContributionEl.addEventListener("input", calculateCompound);
+    annualRateEl.addEventListener("input", calculateCompound);
+    yearsInputEl.addEventListener("input", calculateCompound);
+
+    calculateCompound();
+  </script>
+</body>
+</html>

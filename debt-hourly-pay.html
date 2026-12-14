@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UtilityLab — Debt Payoff & True Hourly Pay</title>
+  <style>
+    :root {
+      --bg-main: #0b0f19;
+      --bg-card: #111827;
+      --bg-input: #1f2937;
+      --border: #283548;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent: #3b82f6;
+      --success: #10b981;
+      --info: #60a5fa;
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-border: rgba(245, 158, 11, 0.45);
+      --warn-text: #fcd34d;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 52px;
+      font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+      background: radial-gradient(circle at top, #172033 0%, var(--bg-main) 65%);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .nav-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .nav-link {
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .card {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      margin-bottom: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #60a5fa;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--success);
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    h1 {
+      margin: 0 0 8px 0;
+      font-size: 24px;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      margin: 0 0 8px 0;
+      font-size: 20px;
+      line-height: 1.3;
+    }
+
+    .subtitle {
+      margin: 0 0 20px 0;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text-muted);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #e5e7eb;
+      margin-bottom: 7px;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      background: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input[type="number"]:focus {
+      border-color: var(--accent);
+    }
+
+    .result-box {
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .stat-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-num {
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .stat-num.highlight { color: var(--success); }
+    .stat-num.info { color: var(--info); }
+
+    .warn-box {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      display: none;
+    }
+
+    @media (max-width: 620px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav class="nav-bar">
+      <a href="index.html" class="nav-link">← UtilityLab Hub</a>
+      <a href="image-compressor.html" class="nav-link">1A: Compressor</a>
+      <a href="metadata-remover.html" class="nav-link">1B: EXIF Remover</a>
+      <a href="qr-text-counter.html" class="nav-link">2A: QR &amp; Text</a>
+      <a href="password-generator.html" class="nav-link">2B: Passwords</a>
+      <a href="compound-savings.html" class="nav-link">3A: Savings</a>
+      <a href="debt-hourly-pay.html" class="nav-link active">3B: Debt &amp; Hourly</a>
+    </nav>
+
+    <main class="card">
+      <div class="top-bar">
+        <span class="brand">UtilityLab • Tool 3B (Part 1)</span>
+        <span class="badge">100% Local • Instant Math</span>
+      </div>
+
+      <h1>Debt Payoff Timeline Calculator</h1>
+      <p class="subtitle">
+        Estimate how long it takes to pay off a balance at a fixed monthly payment and see total interest cost.
+      </p>
+
+      <div class="form-grid">
+        <div>
+          <label for="debtBalance">Current debt balance</label>
+          <input type="number" id="debtBalance" min="1" step="50" value="5000">
+        </div>
+
+        <div>
+          <label for="debtApr">Annual interest rate (%)</label>
+          <input type="number" id="debtApr" min="0" max="100" step="0.1" value="18">
+        </div>
+
+        <div>
+          <label for="monthlyPayment">Monthly payment</label>
+          <input type="number" id="monthlyPayment" min="1" step="25" value="250">
+        </div>
+      </div>
+
+      <div id="debtWarn" class="warn-box"></div>
+
+      <div class="result-box">
+        <div class="stats">
+          <div class="stat-card">
+            <div class="stat-label">Payoff Time</div>
+            <div id="payoffTime" class="stat-num info">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Interest</div>
+            <div id="totalInterest" class="stat-num">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Paid</div>
+            <div id="totalPaid" class="stat-num">—</div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <section class="card">
+      <div class="top-bar">
+        <span class="brand">UtilityLab • Tool 3B (Part 2)</span>
+        <span class="badge">Real Take-Home Rate</span>
+      </div>
+
+      <h2>True Hourly Pay Calculator</h2>
+      <p class="subtitle">
+        Find your actual net hourly earnings after subtracting work-related expenses and including total work/commute hours.
+      </p>
+
+      <div class="form-grid">
+        <div>
+          <label for="monthlyIncome">Monthly take-home pay</label>
+          <input type="number" id="monthlyIncome" min="0" step="100" value="3200">
+        </div>
+
+        <div>
+          <label for="workExpenses">Monthly work expenses</label>
+          <input type="number" id="workExpenses" min="0" step="25" value="350">
+        </div>
+
+        <div>
+          <label for="monthlyHours">Total work + commute hrs/mo</label>
+          <input type="number" id="monthlyHours" min="1" step="5" value="180">
+        </div>
+      </div>
+
+      <div class="result-box">
+        <div class="stats">
+          <div class="stat-card">
+            <div class="stat-label">Net Monthly Profit</div>
+            <div id="netMonthly" class="stat-num">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">True Hourly Rate</div>
+            <div id="trueHourly" class="stat-num highlight">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Expense Drag</div>
+            <div id="expenseShare" class="stat-num">—</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const debtBalanceEl = document.getElementById("debtBalance");
+    const debtAprEl = document.getElementById("debtApr");
+    const monthlyPaymentEl = document.getElementById("monthlyPayment");
+    const debtWarnEl = document.getElementById("debtWarn");
+    const payoffTimeEl = document.getElementById("payoffTime");
+    const totalInterestEl = document.getElementById("totalInterest");
+    const totalPaidEl = document.getElementById("totalPaid");
+
+    function fmtMoney(n) {
+      return Number(n).toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function calcDebt() {
+      const balance = Math.max(0, Number(debtBalanceEl.value) || 0);
+      const apr = Math.max(0, Number(debtAprEl.value) || 0);
+      const payment = Math.max(0, Number(monthlyPaymentEl.value) || 0);
+      const r = (apr / 100) / 12;
+
+      debtWarnEl.style.display = "none";
+
+      if (balance === 0) {
+        payoffTimeEl.textContent = "0 months";
+        totalInterestEl.textContent = fmtMoney(0);
+        totalPaidEl.textContent = fmtMoney(0);
+        return;
+      }
+
+      if (payment <= 0) {
+        payoffTimeEl.textContent = "Never";
+        totalInterestEl.textContent = "—";
+        totalPaidEl.textContent = "—";
+        debtWarnEl.textContent = "Enter a monthly payment greater than 0 to estimate payoff time.";
+        debtWarnEl.style.display = "block";
+        return;
+      }
+
+      const firstMonthInterest = balance * r;
+      if (r > 0 && payment <= firstMonthInterest) {
+        payoffTimeEl.textContent = "Never";
+        totalInterestEl.textContent = "∞";
+        totalPaidEl.textContent = "∞";
+        debtWarnEl.textContent = `Your monthly payment (${fmtMoney(payment)}) is less than or equal to the monthly interest (${fmtMoney(firstMonthInterest)}). The balance will not shrink.`;
+        debtWarnEl.style.display = "block";
+        return;
+      }
+
+      let simBalance = balance;
+      let months = 0;
+      let interestSum = 0;
+      const maxMonths = 1200;
+
+      while (simBalance > 0.005 && months < maxMonths) {
+        const interest = simBalance * r;
+        const principalPaid = Math.min(simBalance, payment - interest);
+        simBalance -= principalPaid;
+        interestSum += interest;
+        months++;
+      }
+
+      const paidSum = balance + interestSum;
+      const yrs = (months / 12).toFixed(1);
+      payoffTimeEl.textContent = months >= 12 ? `${months} mo (${yrs} yrs)` : `${months} mo`;
+      totalInterestEl.textContent = fmtMoney(interestSum);
+      totalPaidEl.textContent = fmtMoney(paidSum);
+    }
+
+    const monthlyIncomeEl = document.getElementById("monthlyIncome");
+    const workExpensesEl = document.getElementById("workExpenses");
+    const monthlyHoursEl = document.getElementById("monthlyHours");
+    const netMonthlyEl = document.getElementById("netMonthly");
+    const trueHourlyEl = document.getElementById("trueHourly");
+    const expenseShareEl = document.getElementById("expenseShare");
+
+    function calcHourly() {
+      const income = Math.max(0, Number(monthlyIncomeEl.value) || 0);
+      const expenses = Math.max(0, Number(workExpensesEl.value) || 0);
+      const hours = Math.max(1, Number(monthlyHoursEl.value) || 1);
+
+      const net = income - expenses;
+      const hourly = net / hours;
+      const dragPct = income > 0 ? ((expenses / income) * 100).toFixed(1) : "0.0";
+
+      netMonthlyEl.textContent = fmtMoney(net);
+      trueHourlyEl.textContent = `${fmtMoney(hourly)}/hr`;
+      expenseShareEl.textContent = `${dragPct}%`;
+    }
+
+    [debtBalanceEl, debtAprEl, monthlyPaymentEl].forEach((el) => {
+      el.addEventListener("input", calcDebt);
+    });
+
+    [monthlyIncomeEl, workExpensesEl, monthlyHoursEl].forEach((el) => {
+      el.addEventListener("input", calcHourly);
+    });
+
+    calcDebt();
+    calcHourly();
+  </script>
+</body>
+</html>

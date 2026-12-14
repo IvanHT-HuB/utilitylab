@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UtilityLab — Fast, Free & Private Digital Tools</title>
+  <style>
+    :root {
+      --bg-main: #0b0f19;
+      --bg-card: #111827;
+      --bg-item: #182234;
+      --border: #283548;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent: #3b82f6;
+      --success: #10b981;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 32px 16px 56px;
+      font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+      background: radial-gradient(circle at top, #172033 0%, var(--bg-main) 65%);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      margin-bottom: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
+
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #60a5fa;
+    }
+
+    .pill {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--success);
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    h1 {
+      margin: 0 0 8px 0;
+      font-size: 28px;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      margin: 0;
+      font-size: 15px;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .section-block {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      margin: 0 0 14px 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: #e5e7eb;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .section-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.14);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .tool-card {
+      display: block;
+      text-decoration: none;
+      background: var(--bg-item);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      color: var(--text-main);
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .tool-card.live:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .tool-card.soon {
+      opacity: 0.65;
+      cursor: default;
+    }
+
+    .tool-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .code-tag { color: #60a5fa; }
+    .status-live { color: var(--success); }
+    .status-soon { color: var(--text-muted); }
+
+    .tool-name {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0 0 6px 0;
+    }
+
+    .tool-desc {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="top-row">
+        <span class="brand">Utility Lab</span>
+        <span class="pill">8 / 8 Tools Ready • 100% Local</span>
+      </div>
+      <h1>Fast, private tools that run in your browser</h1>
+      <p>
+        No sign-ups, no paywalls, and no servers storing your files. Built step by step for everyday speed and clarity.
+      </p>
+    </header>
+
+    <section class="section-block">
+      <h2 class="section-title">
+        <span>Files &amp; Images</span>
+        <span class="section-tag">Ready</span>
+      </h2>
+      <div class="grid">
+        <a href="image-compressor.html" class="tool-card live">
+          <div class="tool-top">
+            <span class="code-tag">TOOL 1A</span>
+            <span class="status-live">● Live</span>
+          </div>
+          <h3 class="tool-name">Image Compressor &amp; Converter</h3>
+          <p class="tool-desc">Compress and convert JPG, PNG, and WebP images locally with live size comparison.</p>
+        </a>
+
+        <a href="metadata-remover.html" class="tool-card live">
+          <div class="tool-top">
+            <span class="code-tag">TOOL 1B</span>
+            <span class="status-live">● Live</span>
+          </div>
+          <h3 class="tool-name">Metadata (EXIF) Remover</h3>
+          <p class="tool-desc">Strip hidden GPS and camera metadata from photos before sharing them online.</p>
+        </a>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <h2 class="section-title">
+        <span>Productivity, Text &amp; Security</span>
+        <span class="section-tag">Ready</span>
+      </h2>
+      <div class="grid">
+                <a href="qr-text-counter.html" class="tool-card live">
+          <div class="tool-top">
+            <span class="code-tag">TOOL 2A</span>
+            <span class="status-live">● Live</span>
+          </div>
+          <h3 class="tool-name">QR Generator &amp; Text/Read Counter</h3>
+          <p class="tool-desc">Create non-expiring QR codes and clean/count text with reading-time estimates.</p>
+        </a>
+
+
+                <a href="password-generator.html" class="tool-card live">
+          <div class="tool-top">
+            <span class="code-tag">TOOL 2B</span>
+            <span class="status-live">● Live</span>
+          </div>
+          <h3 class="tool-name">Password Generator &amp; Crack Time</h3>
+          <p class="tool-desc">Generate strong local passwords and estimate brute-force crack times.</p>
+        </a>
+
+      </div>
+    </section>
+
+    <section class="section-block">
+      <h2 class="section-title">
+        <span>Finance &amp; Health</span>
+        <span class="section-tag">Ready</span>
+      </h2>
+      <div class="grid">
+                <a href="compound-savings.html" class="tool-card live">
+          <div class="tool-top">
+            <span class="code-tag">TOOL 3A</span>
+            <span class="status-live">● Live</span>
+          </div>
+          <h3 class="tool-name">Compound Savings &amp; Goal Calculator</h3>
+          <p class="tool-desc">Project savings growth with monthly contributions, interest breakdown, and yearly table.</p>
+        </a>
+
+                <a href="debt-hourly-pay.html" class="tool-card live">
+          <div class="tool-top">
+            <span class="code-tag">TOOL 3B</span>
+            <span class="status-live">● Live</span>
+          </div>
+          <h3 class="tool-name">Debt Payoff &amp; True Hourly Pay</h3>
+          <p class="tool-desc">Estimate debt payoff timelines and calculate your real net hourly rate.</p>
+        </a>
+
+
+
+                <a href="calories-macros.html" class="tool-card live">
+          <div class="tool-top">
+            <span class="code-tag">TOOL 4A</span>
+            <span class="status-live">● Live</span>
+          </div>
+          <h3 class="tool-name">Daily Calories &amp; Macros Calculator</h3>
+          <p class="tool-desc">Estimate BMR, daily maintenance calories (TDEE), goal intake, and macro grams.</p>
+        </a>
+
+                <a href="sleep-focus.html" class="tool-card live">
+          <div class="tool-top">
+            <span class="code-tag">TOOL 4B</span>
+            <span class="status-live">● Live</span>
+          </div>
+          <h3 class="tool-name">Sleep Cycles &amp; Focus Timer</h3>
+          <p class="tool-desc">Plan wake/bedtime 90-minute sleep cycles and run distraction-free focus intervals.</p>
+        </a>
+
+
+      </div>
+    </section>
+  </div>
+</body>
+</html>

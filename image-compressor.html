@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UtilityLab — Private Image Compressor & Converter</title>
+  <style>
+    :root {
+      --bg-main: #0b0f19;
+      --bg-card: #111827;
+      --bg-input: #1f2937;
+      --border: #283548;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent: #3b82f6;
+      --success: #10b981;
+      --success-hover: #059669;
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-border: rgba(245, 158, 11, 0.45);
+      --warn-text: #fcd34d;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 40px;
+      font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+      background: radial-gradient(circle at top, #172033 0%, var(--bg-main) 65%);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 580px;
+      margin: 0 auto;
+    }
+
+    .nav-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .nav-link {
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .card {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #60a5fa;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--success);
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    h1 {
+      margin: 0 0 8px 0;
+      font-size: 24px;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0 0 22px 0;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text-muted);
+    }
+
+    .field { margin-bottom: 18px; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #e5e7eb;
+      margin-bottom: 8px;
+    }
+
+    input[type="file"], select {
+      width: 100%;
+      background: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input[type="file"]:focus, select:focus { border-color: var(--accent); }
+
+    .preview-strip {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      margin-top: 10px;
+      padding: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .preview-strip img {
+      width: 52px;
+      height: 52px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0b0f19;
+    }
+
+    .preview-meta { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+    .preview-meta strong { display: block; color: var(--text-main); font-size: 13px; }
+
+    .range-row { display: flex; align-items: center; gap: 14px; }
+    input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+
+    .pill-value {
+      min-width: 78px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: #93c5fd;
+    }
+
+    .pill-value.lossless { color: var(--warn-text); border-color: var(--warn-border); }
+
+    .notice {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.45;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: 6px;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), #1d4ed8);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+    .result-box { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--border); }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+    .stat-card { background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 4px; }
+    .stat-num { font-size: 16px; font-weight: 700; color: #ffffff; }
+    .stat-num.saved { color: var(--success); }
+    .stat-num.increased { color: var(--warn-text); }
+
+    .btn-download {
+      display: inline-block;
+      width: 100%;
+      text-align: center;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: var(--success);
+      color: #052e16;
+      font-weight: 800;
+      font-size: 14px;
+      text-decoration: none;
+    }
+
+    .btn-download:hover { background: var(--success-hover); color: #ffffff; }
+
+    .error-msg {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+
+    @media (max-width: 480px) { .stats { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav class="nav-bar">
+      <a href="index.html" class="nav-link">← UtilityLab Hub</a>
+      <a href="image-compressor.html" class="nav-link active">2A: Compressor</a>
+      <a href="metadata-remover.html" class="nav-link">2B: EXIF Remover</a>
+    </nav>
+
+    <main class="card">
+      <div class="top-bar">
+        <span class="brand">Utility Lab • Tool 1A</span>
+        <span class="badge">100% Local • No Uploads</span>
+      </div>
+
+      <h1>Private Image Compressor &amp; Converter</h1>
+      <p class="subtitle">
+        Shrink or convert JPG, PNG, and WebP files right inside your browser. Nothing is uploaded to any server.
+      </p>
+
+      <div class="field">
+        <label for="imageInput">1. Select an image</label>
+        <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp">
+        <div id="previewStrip" class="preview-strip">
+          <img id="previewThumb" alt="Selected image preview">
+          <div class="preview-meta">
+            <strong id="previewName">image.jpg</strong>
+            <span id="previewDetails">0 × 0 px • 0 KB</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="formatSelect">2. Output format</label>
+        <select id="formatSelect">
+          <option value="image/webp" selected>WebP (Best balance of small size &amp; sharpness)</option>
+          <option value="image/jpeg">JPG (Great compatibility &amp; compression)</option>
+          <option value="image/png">PNG (Lossless — larger file size on photos)</option>
+        </select>
+        <div id="pngNotice" class="notice">
+          <strong>Heads up:</strong> PNG is lossless and usually makes photos much larger than JPG or WebP, while ignoring the quality slider. Switch to <strong>WebP</strong> or <strong>JPG</strong> if you want smaller files.
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="qualityRange">3. Quality (10% – 100%)</label>
+        <div class="range-row">
+          <input type="range" id="qualityRange" min="10" max="100" value="75">
+          <span id="qualityValue" class="pill-value">75%</span>
+        </div>
+      </div>
+
+      <button type="button" id="processBtn" class="btn-primary">Compress &amp; Convert</button>
+
+      <div id="resultArea"></div>
+    </main>
+  </div>
+
+  <script>
+    const imageInput = document.getElementById("imageInput");
+    const previewStrip = document.getElementById("previewStrip");
+    const previewThumb = document.getElementById("previewThumb");
+    const previewName = document.getElementById("previewName");
+    const previewDetails = document.getElementById("previewDetails");
+    const formatSelect = document.getElementById("formatSelect");
+    const pngNotice = document.getElementById("pngNotice");
+    const qualityRange = document.getElementById("qualityRange");
+    const qualityValue = document.getElementById("qualityValue");
+    const processBtn = document.getElementById("processBtn");
+    const resultArea = document.getElementById("resultArea");
+
+    function updateFormatUI() {
+      const isPng = formatSelect.value === "image/png";
+      pngNotice.style.display = isPng ? "block" : "none";
+      qualityRange.disabled = isPng;
+      qualityRange.style.opacity = isPng ? "0.45" : "1";
+
+      if (isPng) {
+        qualityValue.textContent = "Lossless";
+        qualityValue.classList.add("lossless");
+      } else {
+        qualityValue.textContent = `${qualityRange.value}%`;
+        qualityValue.classList.remove("lossless");
+      }
+    }
+
+    imageInput.addEventListener("change", () => {
+      const file = imageInput.files[0];
+      resultArea.innerHTML = "";
+      if (!file) {
+        previewStrip.style.display = "none";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = new Image();
+        img.onload = () => {
+          const originalKB = (file.size / 1024).toFixed(1);
+          previewThumb.src = event.target.result;
+          previewName.textContent = file.name;
+          previewDetails.textContent = `${img.width} × ${img.height} px • ${originalKB} KB`;
+          previewStrip.style.display = "flex";
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    formatSelect.addEventListener("change", updateFormatUI);
+
+    qualityRange.addEventListener("input", () => {
+      if (formatSelect.value !== "image/png") {
+        qualityValue.textContent = `${qualityRange.value}%`;
+      }
+    });
+
+    processBtn.addEventListener("click", () => {
+      const file = imageInput.files[0];
+      if (!file) {
+        resultArea.innerHTML = `<div class="result-box"><div class="error-msg">Please select an image first.</div></div>`;
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = img.width;
+          canvas.height = img.height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0);
+
+          const mimeType = formatSelect.value;
+          const quality = Number(qualityRange.value) / 100;
+
+          canvas.toBlob((blob) => {
+            if (!blob) {
+              resultArea.innerHTML = `<div class="result-box"><div class="error-msg">Could not process this image format.</div></div>`;
+              return;
+            }
+            const originalKB = (file.size / 1024).toFixed(1);
+            const newKB = (blob.size / 1024).toFixed(1);
+            const diffPercent = (((blob.size - file.size) / file.size) * 100).toFixed(1);
+
+            let changeLabel = "0.0% same size";
+            let changeClass = "";
+            if (blob.size < file.size) {
+              changeLabel = `-${Math.abs(diffPercent)}% smaller`;
+              changeClass = "saved";
+            } else if (blob.size > file.size) {
+              changeLabel = `+${diffPercent}% larger`;
+              changeClass = "increased";
+            }
+
+            const downloadUrl = URL.createObjectURL(blob);
+            const extensionMap = { "image/jpeg": "jpg", "image/webp": "webp", "image/png": "png" };
+            const ext = extensionMap[mimeType] || "webp";
+            const baseName = file.name.replace(/\.[^/.]+$/, "");
+            const fileName = `${baseName}-utilitylab.${ext}`;
+
+            resultArea.innerHTML = `
+              <div class="result-box">
+                <div class="stats">
+                  <div class="stat-card">
+                    <div class="stat-label">Original</div>
+                    <div class="stat-num">${originalKB} KB</div>
+                  </div>
+                  <div class="stat-card">
+                    <div class="stat-label">Output</div>
+                    <div class="stat-num">${newKB} KB</div>
+                  </div>
+                  <div class="stat-card">
+                    <div class="stat-label">Difference</div>
+                    <div class="stat-num ${changeClass}">${changeLabel}</div>
+                  </div>
+                </div>
+                <a href="${downloadUrl}" download="${fileName}" class="btn-download">
+                  Download ${ext.toUpperCase()} (${newKB} KB)
+                </a>
+              </div>
+            `;
+          }, mimeType, quality);
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    updateFormatUI();
+  </script>
+</body>
+</html>

@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UtilityLab — Daily Calories, Macros & Top Foods</title>
+  <style>
+    :root {
+      --bg-main: #0b0f19;
+      --bg-card: #111827;
+      --bg-input: #1f2937;
+      --border: #283548;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent: #3b82f6;
+      --success: #10b981;
+      --info: #60a5fa;
+      --warn-text: #fcd34d;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 56px;
+      font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+      background: radial-gradient(circle at top, #172033 0%, var(--bg-main) 65%);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 740px;
+      margin: 0 auto;
+    }
+
+    .nav-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .nav-link {
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .card {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #60a5fa;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--success);
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    h1 {
+      margin: 0 0 8px 0;
+      font-size: 24px;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      margin: 0 0 8px 0;
+      font-size: 19px;
+      line-height: 1.3;
+    }
+
+    .subtitle {
+      margin: 0 0 22px 0;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text-muted);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #e5e7eb;
+      margin-bottom: 7px;
+    }
+
+    input[type="number"], select {
+      width: 100%;
+      background: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input[type="number"]:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .imperial-height {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .result-box {
+      margin-top: 22px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .stats-top {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .macros-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .stat-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-num {
+      font-size: 19px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .stat-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .target-num { color: var(--success); }
+    .bmr-num { color: var(--info); }
+
+    .foods-section {
+      margin-top: 24px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+    }
+
+    .foods-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .foods-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .food-col {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .food-col-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin: 0 0 10px 0;
+    }
+
+    .title-pro { color: var(--info); }
+    .title-carb { color: var(--warn-text); }
+    .title-fat { color: var(--success); }
+
+    .food-list {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 13px;
+      color: #e5e7eb;
+      line-height: 1.55;
+    }
+
+    .food-list li {
+      margin-bottom: 6px;
+    }
+
+    .food-list span {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .meal-guide {
+      background: #141d2e;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .meal-guide-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+      margin: 0 0 8px 0;
+    }
+
+    .meal-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .meal-list strong {
+      color: #f3f4f6;
+    }
+
+    .disclaimer {
+      margin-top: 16px;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    @media (max-width: 640px) {
+      .form-grid, .stats-top, .macros-grid, .foods-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav class="nav-bar">
+      <a href="index.html" class="nav-link">← UtilityLab Hub</a>
+      <a href="image-compressor.html" class="nav-link">1A: Compressor</a>
+      <a href="metadata-remover.html" class="nav-link">1B: EXIF Remover</a>
+      <a href="qr-text-counter.html" class="nav-link">2A: QR &amp; Text</a>
+      <a href="password-generator.html" class="nav-link">2B: Passwords</a>
+      <a href="compound-savings.html" class="nav-link">3A: Savings</a>
+      <a href="debt-hourly-pay.html" class="nav-link">3B: Debt &amp; Hourly</a>
+      <a href="calories-macros.html" class="nav-link active">4A: Calories &amp; Macros</a>
+    </nav>
+
+    <main class="card">
+      <div class="top-bar">
+        <span class="brand">UtilityLab • Tool 4A</span>
+        <span class="badge">Mifflin-St Jeor • 100% Local</span>
+      </div>
+
+      <h1>Daily Calories, Macros &amp; Top Foods</h1>
+      <p class="subtitle">
+        Estimate your daily maintenance calories (TDEE), macro targets, top foods per macro, and a practical meal structure for your goal.
+      </p>
+
+      <div class="form-grid">
+        <div>
+          <label for="unitSystem">Units</label>
+          <select id="unitSystem">
+            <option value="metric" selected>Metric (kg, cm)</option>
+            <option value="imperial">Imperial (lb, ft/in)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="sexInput">Sex (for BMR equation)</label>
+          <select id="sexInput">
+            <option value="male" selected>Male</option>
+            <option value="female">Female</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="ageInput">Age (years)</label>
+          <input type="number" id="ageInput" min="15" max="100" value="28">
+        </div>
+
+        <div>
+          <label id="weightLabel" for="weightInput">Weight (kg)</label>
+          <input type="number" id="weightInput" min="30" max="400" step="0.5" value="75">
+        </div>
+
+        <div>
+          <label id="heightLabel" for="heightCmInput">Height (cm)</label>
+          <input type="number" id="heightCmInput" min="100" max="250" value="175">
+          <div id="imperialHeightBox" class="imperial-height">
+            <input type="number" id="heightFtInput" min="3" max="8" value="5" placeholder="ft">
+            <input type="number" id="heightInInput" min="0" max="11" value="9" placeholder="in">
+          </div>
+        </div>
+
+        <div>
+          <label for="activityInput">Activity level</label>
+          <select id="activityInput">
+            <option value="1.2">Sedentary (desk job, little exercise)</option>
+            <option value="1.375" selected>Lightly active (1–3 workouts/wk)</option>
+            <option value="1.55">Moderately active (3–5 workouts/wk)</option>
+            <option value="1.725">Very active (6–7 workouts/wk)</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label for="goalInput">Goal</label>
+        <select id="goalInput">
+          <option value="maintain">Maintain weight (0%)</option>
+          <option value="cut" selected>Fat loss / Moderate cut (-15%)</option>
+          <option value="bulk">Lean gain / Moderate surplus (+12%)</option>
+        </select>
+      </div>
+
+      <div class="result-box">
+        <div class="stats-top">
+          <div class="stat-card">
+            <div class="stat-label">Basal Metabolic Rate (BMR)</div>
+            <div id="bmrValue" class="stat-num bmr-num">—</div>
+            <div class="stat-sub">Calories burned at rest</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Daily Target Calories</div>
+            <div id="targetValue" class="stat-num target-num">—</div>
+            <div id="tdeeSub" class="stat-sub">Maintenance TDEE: —</div>
+          </div>
+        </div>
+
+        <div class="macros-grid">
+          <div class="stat-card">
+            <div class="stat-label">Protein</div>
+            <div id="proteinGrams" class="stat-num">—</div>
+            <div id="proteinCals" class="stat-sub">— kcal</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Carbs</div>
+            <div id="carbsGrams" class="stat-num">—</div>
+            <div id="carbsCals" class="stat-sub">— kcal</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Fats</div>
+            <div id="fatsGrams" class="stat-num">—</div>
+            <div id="fatsCals" class="stat-sub">— kcal</div>
+          </div>
+        </div>
+      </div>
+
+      <section class="foods-section">
+        <div class="foods-header">
+          <div>
+            <h2>Top Foods by Macro &amp; Goal Blueprint</h2>
+            <p id="goalBlueprintSubtitle" class="subtitle" style="margin:0;">
+              High-satiety, nutrient-dense choices tailored to a moderate fat-loss cut.
+            </p>
+          </div>
+          <div style="min-width: 190px;">
+            <label for="foodStyleSelect">Food preference</label>
+            <select id="foodStyleSelect">
+              <option value="everyday" selected>Everyday &amp; Budget-Friendly</option>
+              <option value="highProtein">High-Protein &amp; Satiety</option>
+              <option value="quickSimple">Quick &amp; Low-Prep</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="foods-grid">
+          <div class="food-col">
+            <h3 class="food-col-title title-pro">Top Proteins</h3>
+            <ul id="topProteinsList" class="food-list"></ul>
+          </div>
+
+          <div class="food-col">
+            <h3 class="food-col-title title-carb">Top Carbs</h3>
+            <ul id="topCarbsList" class="food-list"></ul>
+          </div>
+
+          <div class="food-col">
+            <h3 class="food-col-title title-fat">Top Healthy Fats</h3>
+            <ul id="topFatsList" class="food-list"></ul>
+          </div>
+        </div>
+
+        <div class="meal-guide">
+          <h3 id="mealPlanTitle" class="meal-guide-title">Sample Daily Blueprint</h3>
+          <ul id="mealPlanList" class="meal-list"></ul>
+        </div>
+
+        <p class="disclaimer">
+          General nutrition guidance for educational planning—adapt portions to allergies, digestion, and advice from a registered dietitian or physician.
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const FOOD_SETS = {
+      everyday: {
+        proteins: [
+          { name: "Chicken breast / turkey", note: "Lean protein, versatile & cost-effective" },
+          { name: "Whole eggs & egg whites", note: "Complete amino acids + easy meal base" },
+          { name: "Canned tuna / sardines", note: "Fast protein + omega-3s" },
+          { name: "Beans, lentils & Greek yogurt", note: "Protein + fiber for fullness" }
+        ],
+        carbs: [
+          { name: "Oats", note: "Steady energy & soluble fiber" },
+          { name: "White or brown rice", note: "Easy to digest & pairs with any meal" },
+          { name: "Potatoes & sweet potatoes", note: "High satiety per calorie" },
+          { name: "Tortillas, fruit & veggies", note: "Micronutrients, volume & quick fuel" }
+        ],
+        fats: [
+          { name: "Avocado", note: "Monounsaturated fats + fiber" },
+          { name: "Olive oil", note: "Great for dressings & cooking" },
+          { name: "Peanuts / peanut butter", note: "Budget-friendly & calorie-dense" },
+          { name: "Chia / flax seeds", note: "Extra fiber & plant omega-3s" }
+        ]
+      },
+      highProtein: {
+        proteins: [
+          { name: "Chicken breast / lean beef", note: "High protein density per serving" },
+          { name: "Greek yogurt / skyr", note: "High protein, low fuss" },
+          { name: "White fish / salmon", note: "Lean protein + marine omega-3s" },
+          { name: "Egg whites + whole eggs", note: "Boosts protein without excess fat" }
+        ],
+        carbs: [
+          { name: "Rolled oats + berries", note: "High volume + steady release" },
+          { name: "Quinoa / black beans", note: "Extra protein + slow carbs" },
+          { name: "Baked potatoes", note: "Top satiety index staple" },
+          { name: "Leafy greens & non-starchy veg", note: "High volume, very low calories" }
+        ],
+        fats: [
+          { name: "Half avocado", note: "Creamy texture + satiety" },
+          { name: "Almonds / walnuts", note: "Measured portions (15–20 g)" },
+          { name: "Extra-virgin olive oil", note: "Measured drizzle (1–2 tsp)" },
+          { name: "Pumpkin seeds (pepitas)", note: "Crunch + zinc & healthy fats" }
+        ]
+      },
+      quickSimple: {
+        proteins: [
+          { name: "Rotisserie / pre-cooked chicken", note: "Zero cooking time" },
+          { name: "Canned tuna or beans", note: "Ready straight from pantry" },
+          { name: "Greek yogurt cups", note: "Grab-and-go snack or breakfast" },
+          { name: "Scrambled eggs", note: "Ready in under 5 minutes" }
+        ],
+        carbs: [
+          { name: "Instant / microwave oats", note: "Fast breakfast base" },
+          { name: "Pre-cooked rice pouches", note: "90-second carb side" },
+          { name: "Bananas & apples", note: "Zero prep pre/post-workout fuel" },
+          { name: "Whole-grain bread or wraps", note: "Quick meals in minutes" }
+        ],
+        fats: [
+          { name: "Sliced avocado or guac", note: "No cooking needed" },
+          { name: "100% peanut butter", note: "Easy spoonful or toast topping" },
+          { name: "Mixed nuts snack pack", note: "Portion-controlled & portable" },
+          { name: "Olive oil spray / drizzle", note: "Fast flavor boost" }
+        ]
+      }
+    };
+
+    const unitSystemEl = document.getElementById("unitSystem");
+    const sexInputEl = document.getElementById("sexInput");
+    const ageInputEl = document.getElementById("ageInput");
+    const weightLabelEl = document.getElementById("weightLabel");
+    const weightInputEl = document.getElementById("weightInput");
+    const heightLabelEl = document.getElementById("heightLabel");
+    const heightCmInputEl = document.getElementById("heightCmInput");
+    const imperialHeightBoxEl = document.getElementById("imperialHeightBox");
+    const heightFtInputEl = document.getElementById("heightFtInput");
+    const heightInInputEl = document.getElementById("heightInInput");
+    const activityInputEl = document.getElementById("activityInput");
+    const goalInputEl = document.getElementById("goalInput");
+    const foodStyleSelectEl = document.getElementById("foodStyleSelect");
+
+    const bmrValueEl = document.getElementById("bmrValue");
+    const targetValueEl = document.getElementById("targetValue");
+    const tdeeSubEl = document.getElementById("tdeeSub");
+    const proteinGramsEl = document.getElementById("proteinGrams");
+    const proteinCalsEl = document.getElementById("proteinCals");
+    const carbsGramsEl = document.getElementById("carbsGrams");
+    const carbsCalsEl = document.getElementById("carbsCals");
+    const fatsGramsEl = document.getElementById("fatsGrams");
+    const fatsCalsEl = document.getElementById("fatsCals");
+
+    const goalBlueprintSubtitleEl = document.getElementById("goalBlueprintSubtitle");
+    const topProteinsListEl = document.getElementById("topProteinsList");
+    const topCarbsListEl = document.getElementById("topCarbsList");
+    const topFatsListEl = document.getElementById("topFatsList");
+    const mealPlanTitleEl = document.getElementById("mealPlanTitle");
+    const mealPlanListEl = document.getElementById("mealPlanList");
+
+    function renderFoodList(targetUl, items) {
+      targetUl.innerHTML = items
+        .map((item) => `<li><strong>${item.name}</strong><span>${item.note}</span></li>`)
+        .join("");
+    }
+
+    function renderGoalBlueprint(goal, proteinG, carbG, fatG, targetCals) {
+      const styleKey = foodStyleSelectEl.value;
+      const set = FOOD_SETS[styleKey] || FOOD_SETS.everyday;
+
+      renderFoodList(topProteinsListEl, set.proteins);
+      renderFoodList(topCarbsListEl, set.carbs);
+      renderFoodList(topFatsListEl, set.fats);
+
+      const pPerMeal = Math.round(proteinG / 3);
+      const cPerMeal = Math.round(carbG / 3);
+      const fPerMeal = Math.round(fatG / 3);
+
+      if (goal === "cut") {
+        goalBlueprintSubtitleEl.textContent = "Prioritize high protein + high-volume foods to stay full in a moderate calorie deficit.";
+        mealPlanTitleEl.textContent = `Fat-Loss Blueprint (~${targetCals.toLocaleString()} kcal/day • ~${pPerMeal}g protein per 3 main meals)`;
+        mealPlanListEl.innerHTML = `
+          <li><strong>Meal 1 (Breakfast):</strong> ${set.proteins[1].name} + ${set.carbs[0].name} + a small portion of ${set.fats[0].name}.</li>
+          <li><strong>Meal 2 (Lunch):</strong> ${set.proteins[0].name} + ${set.carbs[1].name} or ${set.carbs[2].name} + lots of ${set.carbs[3].name} for volume.</li>
+          <li><strong>Meal 3 (Dinner / Snack):</strong> ${set.proteins[2].name} or ${set.proteins[3].name} + light ${set.fats[1].name} (keep ~${carbG}g carbs &amp; ~${fatG}g fats for the day).</li>
+        `;
+      } else if (goal === "bulk") {
+        goalBlueprintSubtitleEl.textContent = "Keep protein steady (~" + proteinG + "g/day) and use dense carbs + healthy fats to hit your surplus comfortably.";
+        mealPlanTitleEl.textContent = `Lean-Gain Blueprint (~${targetCals.toLocaleString()} kcal/day • ~${cPerMeal}g carbs & ~${fPerMeal}g fat per 3 main meals)`;
+        mealPlanListEl.innerHTML = `
+          <li><strong>Meal 1 (Breakfast):</strong> Generous ${set.carbs[0].name} + ${set.proteins[1].name} + ${set.fats[2].name} or ${set.fats[0].name}.</li>
+          <li><strong>Meal 2 (Main Meal):</strong> ${set.proteins[0].name} + hearty ${set.carbs[1].name} or ${set.carbs[2].name} + ${set.fats[1].name}.</li>
+          <li><strong>Meal 3 (Evening / Post-Training):</strong> ${set.proteins[3].name} or ${set.proteins[2].name} + ${set.carbs[3].name} + ${set.fats[3].name} to round out ${carbG}g carbs.</li>
+        `;
+      } else {
+        goalBlueprintSubtitleEl.textContent = "Balanced daily intake around maintenance so energy, recovery, and body weight stay steady.";
+        mealPlanTitleEl.textContent = `Maintenance Blueprint (~${targetCals.toLocaleString()} kcal/day • ${proteinG}g P / ${carbG}g C / ${fatG}g F)`;
+        mealPlanListEl.innerHTML = `
+          <li><strong>Meal 1:</strong> ${set.proteins[1].name} + ${set.carbs[0].name} + moderate ${set.fats[0].name}.</li>
+          <li><strong>Meal 2:</strong> ${set.proteins[0].name} + ${set.carbs[1].name} + veggies &amp; ${set.fats[1].name}.</li>
+          <li><strong>Meal 3:</strong> ${set.proteins[3].name} or ${set.proteins[2].name} + ${set.carbs[2].name} + ${set.fats[2].name}.</li>
+        `;
+      }
+    }
+
+    function syncUnitsUI() {
+      const isImperial = unitSystemEl.value === "imperial";
+      if (isImperial) {
+        weightLabelEl.textContent = "Weight (lb)";
+        weightInputEl.value = "165";
+        heightLabelEl.textContent = "Height (ft / in)";
+        heightCmInputEl.style.display = "none";
+        imperialHeightBoxEl.style.display = "grid";
+      } else {
+        weightLabelEl.textContent = "Weight (kg)";
+        weightInputEl.value = "75";
+        heightLabelEl.textContent = "Height (cm)";
+        heightCmInputEl.style.display = "block";
+        imperialHeightBoxEl.style.display = "none";
+      }
+      calculateMacros();
+    }
+
+    function calculateMacros() {
+      const isImperial = unitSystemEl.value === "imperial";
+      const sex = sexInputEl.value;
+      const age = Math.min(100, Math.max(15, Number(ageInputEl.value) || 25));
+      const rawWeight = Math.max(20, Number(weightInputEl.value) || 70);
+
+      let weightKg = rawWeight;
+      let heightCm = Math.max(100, Number(heightCmInputEl.value) || 170);
+
+      if (isImperial) {
+        weightKg = rawWeight * 0.45359237;
+        const ft = Math.max(0, Number(heightFtInputEl.value) || 5);
+        const inc = Math.max(0, Number(heightInInputEl.value) || 0);
+        heightCm = ((ft * 12) + inc) * 2.54;
+      }
+
+      const sexOffset = sex === "male" ? 5 : -161;
+      const bmr = (10 * weightKg) + (6.25 * heightCm) - (5 * age) + sexOffset;
+      const activity = Number(activityInputEl.value) || 1.375;
+      const tdee = bmr * activity;
+
+      let multiplier = 1;
+      if (goalInputEl.value === "cut") multiplier = 0.85;
+      if (goalInputEl.value === "bulk") multiplier = 1.12;
+
+      const targetCals = Math.max(1200, Math.round(tdee * multiplier));
+
+      const proteinG = Math.round(weightKg * 1.8);
+      const proteinKcal = proteinG * 4;
+
+      const fatG = Math.max(35, Math.round((targetCals * 0.27) / 9));
+      const fatKcal = fatG * 9;
+
+      const carbKcal = Math.max(0, targetCals - proteinKcal - fatKcal);
+      const carbG = Math.round(carbKcal / 4);
+
+      bmrValueEl.textContent = `${Math.round(bmr).toLocaleString()} kcal`;
+      targetValueEl.textContent = `${targetCals.toLocaleString()} kcal`;
+      tdeeSubEl.textContent = `Maintenance TDEE: ${Math.round(tdee).toLocaleString()} kcal`;
+
+      proteinGramsEl.textContent = `${proteinG} g`;
+      proteinCalsEl.textContent = `${proteinKcal.toLocaleString()} kcal`;
+
+      carbsGramsEl.textContent = `${carbG} g`;
+      carbsCalsEl.textContent = `${carbKcal.toLocaleString()} kcal`;
+
+      fatsGramsEl.textContent = `${fatG} g`;
+      fatsCalsEl.textContent = `${fatKcal.toLocaleString()} kcal`;
+
+      renderGoalBlueprint(goalInputEl.value, proteinG, carbG, fatG, targetCals);
+    }
+
+    unitSystemEl.addEventListener("change", syncUnitsUI);
+    foodStyleSelectEl.addEventListener("change", calculateMacros);
+    [sexInputEl, ageInputEl, weightInputEl, heightCmInputEl, heightFtInputEl, heightInInputEl, activityInputEl, goalInputEl]
+      .forEach((el) => el.addEventListener("input", calculateMacros));
+
+    calculateMacros();
+  </script>
+</body>
+</html>
